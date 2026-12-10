@@ -1,7 +1,5 @@
 """Tornado async web server & REST API for AI-Based Plant Disease Image Classification."""
-
 from __future__ import annotations
-
 import base64
 import io
 import json
@@ -12,7 +10,6 @@ import webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
-
 import tornado.ioloop
 import tornado.web
 from PIL import Image, UnidentifiedImageError
@@ -22,19 +19,14 @@ from backend.model import PlantDiseasePredictor
 from backend.voice_engine import AUDIO_DIR, get_installed_sapi_voices, synthesize_local_audio
 from backend.voice_localization import SUPPORTED_LANGUAGES
 from backend.wsgi import application, wsgi_app
-
 # Export top-level WSGI entrypoints for cloud hosts (e.g. Render / Gunicorn)
 app = wsgi_app
 handler = wsgi_app
-
-
 ROOT_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
 SAMPLES_DIR = Path(__file__).resolve().parent / "data" / "samples"
 STORAGE_DIR = Path(__file__).resolve().parent / "storage"
 HISTORY_FILE = STORAGE_DIR / "history.json"
-
-
 def _ensure_ready(predictor_holder: Dict[str, PlantDiseasePredictor]) -> PlantDiseasePredictor:
     """Lazy-load or auto-train model if checkpoint is missing."""
     if "predictor" not in predictor_holder:
@@ -50,8 +42,6 @@ def _ensure_ready(predictor_holder: Dict[str, PlantDiseasePredictor]) -> PlantDi
 
         generate_demo_samples()
     return predictor_holder["predictor"]
-
-
 def _load_history() -> List[Dict[str, Any]]:
     if not HISTORY_FILE.exists():
         return []
@@ -60,8 +50,6 @@ def _load_history() -> List[Dict[str, Any]]:
         return data if isinstance(data, list) else []
     except (json.JSONDecodeError, OSError):
         return []
-
-
 def _append_history(entry: Dict[str, Any], max_items: int = 50) -> List[Dict[str, Any]]:
     STORAGE_DIR.mkdir(parents=True, exist_ok=True)
     items = _load_history()
