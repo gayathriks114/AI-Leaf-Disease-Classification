@@ -1,0 +1,7 @@
+# Full training & audio asset regeneration dependencies (not needed for web deployment)
+-r requirements.txt
+torch>=2.0.0
+scikit-learn>=1.3.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+edge-tts>=6.1.0

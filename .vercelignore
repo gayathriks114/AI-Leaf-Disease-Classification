@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+backend/storage/tts_cache/
+backend/storage/history.json
+backend/models/plant_disease_net.pth
+.venv/
+venv/
+.git/

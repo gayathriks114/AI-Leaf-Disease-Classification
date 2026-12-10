@@ -5,13 +5,3 @@ backend/storage/history.json
 .venv/
 venv/
 .DS_Store
-__init__.cpython-310.pyc
-app.cpython-310.pyc
-build_voice_assets.cpython-310.pyc
-disease_knowledge.cpython-310.pyc
-model.cpython-310.pyc
-pathology_features.cpython-310.pyc
-test_system.cpython-310.pyc
-train.cpython-310.pyc
-voice_engine.cpython-310.pyc
-voice_localization.cpython-310.pyc
