@@ -21,6 +21,11 @@ from backend.disease_knowledge import CLASS_NAMES, DISEASE_CATALOG, DOMAIN_PILLA
 from backend.model import PlantDiseasePredictor
 from backend.voice_engine import AUDIO_DIR, get_installed_sapi_voices, synthesize_local_audio
 from backend.voice_localization import SUPPORTED_LANGUAGES
+from backend.wsgi import application, wsgi_app
+
+# Export top-level WSGI entrypoints for cloud hosts (e.g. Render / Gunicorn)
+app = wsgi_app
+handler = wsgi_app
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
