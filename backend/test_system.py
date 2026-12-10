@@ -15,16 +15,14 @@ from backend.app import FRONTEND_DIR, make_app
 from backend.disease_knowledge import CLASS_NAMES, DISEASE_CATALOG, DOMAIN_PILLARS
 from backend.model import PlantDiseasePredictor
 from backend.pathology_features import FEATURE_NAMES, extract_pathology_analysis
-from backend.train import SAMPLES_DIR, generate_demo_samples
 from backend.voice_engine import AUDIO_DIR, get_prebuilt_audio_urls, synthesize_local_audio
 from backend.voice_localization import build_voice_payload
+from backend.wsgi import SAMPLES_DIR
 
 
 class PlantDiseaseSystemTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        if not SAMPLES_DIR.exists() or len(list(SAMPLES_DIR.glob("*.png"))) < 5:
-            generate_demo_samples()
         cls.predictor = PlantDiseasePredictor()
 
     def test_domain_pillars_and_catalog_complete(self) -> None:
