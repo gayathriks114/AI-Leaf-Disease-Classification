@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: agrovision-plant-disease
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

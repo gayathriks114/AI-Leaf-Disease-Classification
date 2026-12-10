@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+backend/storage/tts_cache/
+backend/storage/history.json
+.venv/
+venv/
+.DS_Store

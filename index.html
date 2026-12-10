@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroVision AI — PlantVillage Crop Disease Classifier</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌿</div>
+        <div>
+          <h1>AgroVision AI</h1>
+          <p>AI-Based Plant Disease Image Classification System</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#classifier">Classifier</a>
+        <a href="#taxonomy">Crop Health Guide</a>
+        <a href="#batch-panel">Batch Scan</a>
+        <a href="#history-panel">Scan History</a>
+      </nav>
+
+      <div class="status-pill" id="server-status" title="Backend & PyTorch Model Status">
+        <span class="dot"></span>
+        <span id="status-text">Connecting to model…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Domain Banner -->
+    <section class="hero-pillars">
+      <div class="pillar-card">
+        <span class="pillar-tag">01 • Agriculture</span>
+        <h2>Precision Foliar Diagnostics</h2>
+        <p>Early leaf-level disease detection to reduce yield loss and target crop protection treatments accurately.</p>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-tag">02 • Crop Health</span>
+        <h2>5-Class Pathology Taxonomy</h2>
+        <p>Detects <strong>Healthy</strong>, <strong>Early Blight</strong>, <strong>Late Blight</strong>, <strong>Leaf Mold</strong>, and <strong>Bacterial Spot</strong>.</p>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-tag">03 • PlantVillage</span>
+        <h2>Image-Based Crop Recognition</h2>
+        <p>Powered by PyTorch <code>PlantDiseaseNet</code> CNN + interpretable chlorophyll, chlorosis, and lesion morphology analysis.</p>
+      </div>
+    </section>
+
+    <!-- Main Interactive Classifier -->
+    <section id="classifier" class="workspace-grid">
+      <!-- Left: Upload / Camera / Samples -->
+      <div class="card input-card">
+        <div class="card-header">
+          <div>
+            <h2>Leaf Image Input</h2>
+            <p>Upload a leaf photo, use your camera, or click a PlantVillage test sample.</p>
+          </div>
+          <div class="mode-tabs">
+            <button type="button" class="tab-btn active" id="tab-upload">Upload</button>
+            <button type="button" class="tab-btn" id="tab-camera">Camera</button>
+          </div>
+        </div>
+
+        <!-- Upload Mode -->
+        <div id="upload-pane">
+          <label class="dropzone" id="dropzone" for="file-input">
+            <input type="file" id="file-input" accept="image/*" hidden />
+            <div class="dropzone-content">
+              <div class="upload-glyph">🍃</div>
+              <p class="drop-title">Drop a crop leaf image here, or <span>browse files</span></p>
+              <p class="drop-sub">Supports PNG, JPG, JPEG, WEBP (up to 15 MB)</p>
+            </div>
+          </label>
+          <div class="mobile-capture-bar">
+            <label class="btn btn-secondary mobile-cam-btn" for="mobile-camera-input">
+              📷 Take Leaf Photo (Phone Camera)
+              <input type="file" id="mobile-camera-input" accept="image/*" capture="environment" hidden />
+            </label>
+            <span class="lan-badge hidden" id="lan-url-badge"></span>
+          </div>
+        </div>
+
+        <!-- Camera Mode -->
+        <div id="camera-pane" class="hidden">
+          <div class="camera-box">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <canvas id="camera-canvas" hidden></canvas>
+            <p class="camera-hint" id="camera-hint">Start camera to capture a live crop leaf photo.</p>
+          </div>
+          <div class="camera-actions">
+            <button type="button" class="btn btn-secondary" id="btn-start-camera">Start Camera</button>
+            <button type="button" class="btn btn-primary" id="btn-capture-leaf" disabled>Capture &amp; Classify</button>
+            <button type="button" class="btn btn-ghost" id="btn-stop-camera" disabled>Stop</button>
+          </div>
+        </div>
+
+        <!-- Quick Samples -->
+        <div class="samples-section">
+          <div class="samples-header">
+            <h3>Instant Test Samples (All 5 Classes)</h3>
+            <span class="hint">Click any leaf to run live AI inference</span>
+          </div>
+          <div class="samples-grid" id="samples-grid">
+            <div class="sample-skeleton">Loading sample leaves…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Diagnosis Results -->
+      <div class="card result-card">
+        <div class="card-header">
+          <div>
+            <h2>AI Diagnosis &amp; Pathology Report</h2>
+            <p id="result-subtitle">Select or upload a leaf image to inspect disease classification.</p>
+          </div>
+          <span class="latency-badge hidden" id="latency-badge">0 ms</span>
+        </div>
+
+        <div id="empty-result" class="empty-state">
+          <div class="empty-icon">🔬</div>
+          <h3>Ready for Crop Health Analysis</h3>
+          <p>The PyTorch CNN + Pathology Analyzer evaluates chlorophyll vitality (ExG), yellow chlorosis, concentric target rings, water-soaked blotches, and pinpoint bacterial specks.</p>
+        </div>
+
+        <div id="loading-result" class="empty-state hidden">
+          <div class="spinner"></div>
+          <h3>Analyzing Leaf Morphology…</h3>
+          <p>Running neural inference and generating lesion diagnostic overlay.</p>
+        </div>
+
+        <div id="active-result" class="hidden">
+          <!-- Primary Verdict -->
+          <div class="verdict-banner" id="verdict-banner">
+            <div>
+              <div class="verdict-meta">
+                <span class="severity-chip" id="verdict-severity">Severity</span>
+                <span class="category-text" id="verdict-category">Category</span>
+              </div>
+              <h3 id="verdict-class">Healthy</h3>
+              <p class="scientific" id="verdict-scientific">Pathogen</p>
+            </div>
+            <div class="confidence-box">
+              <span class="conf-label">Confidence</span>
+              <strong id="verdict-confidence">99.0%</strong>
+            </div>
+          </div>
+
+          <!-- Local Voice Output Solutions (Kannada & Hindi) -->
+          <div class="voice-panel">
+            <div class="voice-header">
+              <div>
+                <h4>Local Voice Output Solutions (ಕನ್ನಡ &amp; हिन्दी)</h4>
+                <p id="voice-status-text" class="voice-status">Select Kannada or Hindi to hear the local farmer advisory.</p>
+              </div>
+              <label class="auto-speak-toggle">
+                <input type="checkbox" id="chk-auto-speak" />
+                <span>Auto-speak</span>
+                <select id="select-default-lang" aria-label="Default Voice Language">
+                  <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                  <option value="hi">हिन्दी (Hindi)</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="voice-controls">
+              <button type="button" class="btn btn-voice kn" id="btn-speak-kn">🔊 ಕನ್ನಡ (Kannada)</button>
+              <button type="button" class="btn btn-voice hi" id="btn-speak-hi">🔊 हिन्दी (Hindi)</button>
+              <button type="button" class="btn btn-secondary" id="btn-speak-en">🔊 English</button>
+              <button type="button" class="btn btn-ghost" id="btn-stop-voice">⏹ Stop</button>
+              <select id="select-voice-engine" class="voice-select" aria-label="Voice Engine">
+                <option value="native_audio" selected>Native Kannada &amp; Hindi Audio (Offline MP3)</option>
+                <option value="browser_tts">Browser Speech Synthesis</option>
+              </select>
+              <select id="select-voice-speed" class="voice-select" aria-label="Speech Speed">
+                <option value="0.85">0.85x Slow</option>
+                <option value="1.0" selected>1.0x Normal</option>
+                <option value="1.15">1.15x Fast</option>
+              </select>
+            </div>
+
+            <audio id="voice-audio-player" class="voice-audio hidden" controls></audio>
+
+            <div class="voice-transcript-box">
+              <div class="transcript-tabs">
+                <button type="button" class="mini-tab active" data-vlang="kn">ಕನ್ನಡ (Kannada)</button>
+                <button type="button" class="mini-tab" data-vlang="hi">हिन्दी (Hindi)</button>
+                <button type="button" class="mini-tab" data-vlang="en">English</button>
+              </div>
+              <div class="transcript-body">
+                <strong id="voice-script-title"></strong>
+                <p id="voice-script-summary"></p>
+                <p class="voice-action-line" id="voice-script-action"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Comparison -->
+          <div class="visual-compare">
+            <figure class="image-frame">
+              <figcaption>Original Leaf Input</figcaption>
+              <img id="preview-original" alt="Uploaded leaf preview" />
+            </figure>
+            <figure class="image-frame">
+              <figcaption>
+                AI Symptom Overlay
+                <span class="legend">
+                  <i class="swatch green"></i>Leaf
+                  <i class="swatch amber"></i>Chlorosis
+                  <i class="swatch red"></i>Lesion
+                </span>
+              </figcaption>
+              <img id="preview-overlay" alt="AI pathology lesion overlay" />
+            </figure>
+          </div>
+
+          <!-- 5-Class Probabilities -->
+          <div class="sub-block">
+            <h4>5-Class Probability Distribution</h4>
+            <div id="prob-bars" class="prob-bars"></div>
+          </div>
+
+          <!-- Pathology Telemetry -->
+          <div class="sub-block">
+            <h4>Interpretable Leaf Pathology Metrics</h4>
+            <div class="metrics-grid" id="pathology-metrics"></div>
+          </div>
+
+          <!-- Agronomic Guidance -->
+          <div class="sub-block guidance-grid">
+            <div class="guidance-box">
+              <h4>Observed Symptoms</h4>
+              <ul id="list-symptoms"></ul>
+            </div>
+            <div class="guidance-box">
+              <h4>Recommended Action</h4>
+              <ul id="list-actions"></ul>
+            </div>
+            <div class="guidance-box">
+              <h4>Prevention Protocol</h4>
+              <ul id="list-prevention"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Batch Multi-Leaf Classifier -->
+    <section id="batch-panel" class="card section-card">
+      <div class="card-header">
+        <div>
+          <h2>Batch Field Scouting</h2>
+          <p>Upload up to 20 leaf images simultaneously to summarize field health distribution.</p>
+        </div>
+        <label class="btn btn-primary" for="batch-input">
+          Select Multiple Leaves
+          <input type="file" id="batch-input" accept="image/*" multiple hidden />
+        </label>
+      </div>
+      <div id="batch-summary" class="batch-summary hidden"></div>
+      <div id="batch-table-wrap" class="table-wrap hidden">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Diagnosis</th>
+              <th>Confidence</th>
+              <th>Severity</th>
+              <th>Healthy Green %</th>
+              <th>Necrosis %</th>
+              <th>Spots</th>
+            </tr>
+          </thead>
+          <tbody id="batch-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Crop Health & PlantVillage Encyclopedia -->
+    <section id="taxonomy" class="card section-card">
+      <div class="card-header">
+        <div>
+          <h2>Agriculture &amp; Crop Health Reference (PlantVillage)</h2>
+          <p>Pathogen profile, affected crops, risk index, and diagnostic traits for all 5 supported classes.</p>
+        </div>
+      </div>
+      <div id="taxonomy-grid" class="taxonomy-grid"></div>
+    </section>
+
+    <!-- Scan History -->
+    <section id="history-panel" class="card section-card">
+      <div class="card-header">
+        <div>
+          <h2>Recent Classification History</h2>
+          <p>Automatically saved locally in <code>backend/storage/history.json</code>.</p>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn btn-secondary" id="btn-export-history">Export JSON</button>
+          <button type="button" class="btn btn-ghost" id="btn-clear-history">Clear History</button>
+        </div>
+      </div>
+      <div id="history-empty" class="muted-note">No leaf scans recorded yet.</div>
+      <div id="history-list" class="history-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>AgroVision AI • Agriculture &amp; Crop Health • PlantVillage Image-Based Crop Disease Recognition</span>
+      <span id="footer-model-meta">PyTorch PlantDiseaseNet</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
