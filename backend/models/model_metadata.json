@@ -1,0 +1,59 @@
+{
+  "architecture": "PlantDiseaseNet (4-Block CNN + 12-Feature Pathology Fusion)",
+  "classes": [
+    "Healthy",
+    "Early Blight",
+    "Late Blight",
+    "Leaf Mold",
+    "Bacterial Spot"
+  ],
+  "dataset_source": "calibrated_synthetic_plantvillage",
+  "total_samples": 1200,
+  "train_samples": 960,
+  "val_samples": 240,
+  "validation_accuracy_pct": 99.58,
+  "confusion_matrix": [
+    [
+      42,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      51,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      49,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      51,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      46
+    ]
+  ],
+  "per_class_f1": {
+    "Healthy": 98.82,
+    "Early Blight": 100.0,
+    "Late Blight": 98.99,
+    "Leaf Mold": 100.0,
+    "Bacterial Spot": 100.0
+  }
+}
